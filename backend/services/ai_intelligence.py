@@ -6,25 +6,35 @@ briefings, ecological impact explanations, structured mini-charts, and
 downloadable intelligence reports.
 """
 
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 from data.earth_data import GLOBAL_STATS, MONITORED_LOCATIONS, TIME_SERIES_DATA
 
+GENERIC_GEO_WORDS = {
+    "basin", "delta", "coast", "sheet", "central", "valley", "wetlands",
+    "peatlands", "taiga", "reef", "greater", "north", "south", "east",
+    "west", "united", "states", "lake", "river", "tropical", "boreal",
+    "european", "permafrost", "mangrove", "megalopolis", "great", "barrier",
+}
+
 
 def _find_mentioned_locations(query_lower: str) -> List[Dict[str, Any]]:
-    matches = []
+    matches: List[Dict[str, Any]] = []
+    seen_ids = set()
+
     for loc in MONITORED_LOCATIONS:
-        tokens = [
-            loc["id"].replace("-", " "),
-            loc["short_name"].lower(),
-            loc["country"].lower(),
-            loc["continent"].lower(),
+        short_hit = loc["short_name"].lower() in query_lower or loc["id"].replace("-", " ") in query_lower
+        country_tokens = [c.strip().lower() for c in loc["country"].split("/") if len(c.strip()) >= 4]
+        name_words = [
+            w.strip("—,-/&()").lower()
+            for w in loc["name"].split()
+            if len(w.strip("—,-/&()")) >= 4 and w.strip("—,-/&()").lower() not in GENERIC_GEO_WORDS
         ]
-        # Also match key individual words like amazon, cairo, borneo, aral, congo, siberia, alps, greenland, california, pantanal, sundarbans, pearl, chad, reef
-        name_words = [w.strip("—,-/") for w in loc["name"].lower().split() if len(w) >= 4]
-        if any(t in query_lower for t in tokens) or any(w in query_lower for w in name_words):
+        keyword_hit = any(c in query_lower for c in country_tokens) or any(w in query_lower for w in name_words)
+        if (short_hit or keyword_hit) and loc["id"] not in seen_ids:
             matches.append(loc)
+            seen_ids.add(loc["id"])
     return matches
 
 
@@ -48,9 +58,10 @@ def generate_location_report(location_id: str) -> Optional[Dict[str, Any]]:
     if not risk_drivers:
         risk_drivers.append("moderate multi-factor environmental variability")
 
+    now_utc = datetime.now(timezone.utc)
     return {
-        "report_id": f"TW-RPT-{loc['id'].upper()}-{datetime.utcnow().strftime('%Y%m%d')}",
-        "generated_at": datetime.utcnow().isoformat() + "Z",
+        "report_id": f"TW-RPT-{loc['id'].upper()}-{now_utc.strftime('%Y%m%d')}",
+        "generated_at": now_utc.isoformat().replace("+00:00", "Z"),
         "location_name": loc["name"],
         "coordinates": f"{loc['lat']:.2f}°, {loc['lon']:.2f}°",
         "biome": loc["biome"],

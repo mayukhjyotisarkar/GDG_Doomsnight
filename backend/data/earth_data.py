@@ -540,7 +540,7 @@ COMPARISON_SCENARIOS: List[Dict[str, Any]] = [
         "lon": -62.75,
         "bbox": [-64.5, -11.5, -61.0, -9.0],
         "before_date": "2012-08-15",
-        "after_date": "2024-08-15",
+        "after_date": "2024-08-12",
         "sensor": "NASA MODIS Terra Corrected Reflectance (True Color)",
         "provenance": "observed",
         "before_image_url": (
@@ -551,7 +551,7 @@ COMPARISON_SCENARIOS: List[Dict[str, Any]] = [
         "after_image_url": (
             "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?"
             "SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=MODIS_Terra_CorrectedReflectance_TrueColor"
-            "&CRS=EPSG:4326&BBOX=-11.5,-64.5,-9.0,-61.0&WIDTH=1200&HEIGHT=720&FORMAT=image/jpeg&TIME=2024-08-15"
+            "&CRS=EPSG:4326&BBOX=-11.5,-64.5,-9.0,-61.0&WIDTH=1200&HEIGHT=720&FORMAT=image/jpeg&TIME=2024-08-12"
         ),
         "metric_label": "Primary Canopy Loss",
         "change_pct": -18.4,

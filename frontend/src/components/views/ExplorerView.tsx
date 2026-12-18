@@ -382,25 +382,43 @@ export function ExplorerView({
         </div>
       </motion.aside>
 
-      {/* MOBILE MODE SWITCHER BAR */}
-      <div className="pointer-events-auto mx-auto mb-3 flex max-w-xl gap-1.5 overflow-x-auto pb-1 lg:hidden">
-        {MODE_META.map((item) => {
-          const Icon = item.icon;
-          const isActive = mode === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => onChangeMode(item.id)}
-              className={`terra-glass flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-semibold ${
-                isActive ? 'border-[#B7F36B] bg-[#052E20] text-[#B7F36B]' : 'text-[#B9E8D1]'
-              }`}
-            >
-              <Icon className="h-3.5 w-3.5" />
-              {item.short}
-            </button>
-          );
-        })}
+      {/* MOBILE MODE SWITCHER & SITE SELECTOR BAR */}
+      <div className="pointer-events-auto mx-auto mb-3 flex max-w-xl flex-col gap-2 lg:hidden">
+        <div className="flex gap-1.5 overflow-x-auto pb-1">
+          {MODE_META.map((item) => {
+            const Icon = item.icon;
+            const isActive = mode === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onChangeMode(item.id)}
+                className={`terra-glass flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-semibold ${
+                  isActive ? 'border-[#B7F36B] bg-[#052E20] text-[#B7F36B]' : 'text-[#B9E8D1]'
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                {item.short}
+              </button>
+            );
+          })}
+        </div>
+        <select
+          value={selectedLocation?.id ?? ''}
+          onChange={(e) => {
+            const found = filteredLocations.find((l) => l.id === e.target.value) ?? null;
+            onSelectLocation(found);
+          }}
+          aria-label="Jump to Monitored Location"
+          className="terra-glass w-full rounded-xl px-3 py-2 text-xs font-semibold text-[#B9E8D1] focus:outline-none"
+        >
+          <option value="">Select a monitored location ({filteredLocations.length})...</option>
+          {filteredLocations.map((loc) => (
+            <option key={loc.id} value={loc.id} className="bg-[#031812] text-[#F2F7F3]">
+              {loc.short_name} ({loc.country}) — {loc.condition}
+            </option>
+          ))}
+        </select>
       </div>
 
       {/* RIGHT SIDE — Floating Selected Location Intelligence Panel */}

@@ -11,7 +11,7 @@ interface DetailedSatelliteMapProps {
   onClose: () => void;
 }
 
-type SatelliteLayerKey = 'esri' | 'nasa_modis' | 'nasa_ndvi';
+type SatelliteLayerKey = 'esri' | 'nasa_modis' | 'nasa_viirs_veg' | 'nasa_ndvi';
 
 const LAYER_CONFIG: Record<
   SatelliteLayerKey,
@@ -25,18 +25,25 @@ const LAYER_CONFIG: Record<
     note: 'Sub-meter optical composite mosaic',
   },
   nasa_modis: {
-    name: 'NASA GIBS MODIS True Color',
+    name: 'NASA MODIS True Color',
     url: 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Terra_CorrectedReflectance_TrueColor/default/2024-08-15/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg',
     attribution: 'NASA EOSDIS Global Imagery Browse Services (GIBS)',
     maxZoom: 9,
     note: 'Genuine NASA Terra orbital snapshot (2024-08-15)',
   },
-  nasa_ndvi: {
-    name: 'NASA GIBS MODIS NDVI',
-    url: 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Terra_NDVI_8Day/default/2024-08-13/GoogleMapsCompatible_Level9/{z}/{y}/{x}.png',
-    attribution: 'NASA EOSDIS GIBS MODIS Terra NDVI 8-Day',
+  nasa_viirs_veg: {
+    name: 'NASA VIIRS Vegetation',
+    url: 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_SNPP_CorrectedReflectance_BandsM11-I2-I1/default/2024-08-15/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg',
+    attribution: 'NASA EOSDIS GIBS VIIRS False-Color Vegetation/Burn Bands',
     maxZoom: 9,
-    note: 'Genuine 8-day vegetation greenness reflectance layer',
+    note: 'False-color vegetation & clearing contrast (green = healthy canopy, rust = bare/cleared)',
+  },
+  nasa_ndvi: {
+    name: 'NASA MODIS NDVI (16-Day)',
+    url: 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Terra_L3_NDVI_16Day/default/2024-08-12/GoogleMapsCompatible_Level9/{z}/{y}/{x}.png',
+    attribution: 'NASA EOSDIS GIBS MODIS Terra L3 16-Day NDVI',
+    maxZoom: 9,
+    note: 'Genuine 16-day vegetation greenness reflectance layer (2024-08-12)',
   },
 };
 

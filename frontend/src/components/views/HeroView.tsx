@@ -14,9 +14,10 @@ import { ProvenanceBadge } from '../layout/ProvenanceBadge';
 interface HeroViewProps {
   stats: GlobalStats;
   onNavigate: (section: NavSection) => void;
+  onViewMonitoringData?: () => void;
 }
 
-export function HeroView({ stats, onNavigate }: HeroViewProps) {
+export function HeroView({ stats, onNavigate, onViewMonitoringData }: HeroViewProps) {
   const statCards = [
     {
       key: 'forest',
@@ -127,7 +128,7 @@ export function HeroView({ stats, onNavigate }: HeroViewProps) {
 
           <button
             type="button"
-            onClick={() => onNavigate('analysis')}
+            onClick={() => (onViewMonitoringData ? onViewMonitoringData() : onNavigate('analysis'))}
             className="terra-glass flex cursor-pointer items-center gap-2 rounded-xl px-5 py-3.5 font-display text-xs font-semibold tracking-[0.14em] text-[#F2F7F3] uppercase transition hover:border-[#B7F36B]/60 hover:bg-[#052E20]/85 hover:text-[#B7F36B]"
           >
             <BarChart3 className="h-4 w-4 text-[#00B879]" />

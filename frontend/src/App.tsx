@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AIAssistant } from './components/ai/AIAssistant';
+import { EarthErrorBoundary } from './components/earth/EarthErrorBoundary';
 import { EarthFallback2D } from './components/earth/EarthFallback2D';
 import { EarthScene, type CameraTarget } from './components/earth/EarthScene';
 import { BottomNav } from './components/layout/BottomNav';
@@ -174,6 +175,12 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
+  const handleViewMonitoringData = useCallback(() => {
+    setAnalysisTab('charts');
+    setActiveSection('analysis');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
   return (
     <div className="relative min-h-screen w-full overflow-x-hidden bg-[#031812] text-[#F2F7F3]">
       {/* Subtle atmospheric emerald radial vignette */}
@@ -192,19 +199,32 @@ export function App() {
           onSelectLocation={handleSelectLocation}
         />
       ) : (
-        <EarthScene
-          activeSection={activeSection}
-          mode={mode}
-          overlayOpacity={overlayOpacity}
-          dayNightEnabled={dayNightEnabled}
-          showClouds={showClouds}
-          showOrbits={showOrbits}
-          locations={locations}
-          alerts={alerts}
-          selectedLocationId={selectedLocation?.id ?? null}
-          cameraTarget={cameraTarget}
-          onSelectLocation={handleSelectLocation}
-        />
+        <EarthErrorBoundary
+          onWebGLError={() => setUse2DFallback(true)}
+          fallback={
+            <EarthFallback2D
+              activeSection={activeSection}
+              mode={mode}
+              locations={locations}
+              selectedLocationId={selectedLocation?.id ?? null}
+              onSelectLocation={handleSelectLocation}
+            />
+          }
+        >
+          <EarthScene
+            activeSection={activeSection}
+            mode={mode}
+            overlayOpacity={overlayOpacity}
+            dayNightEnabled={dayNightEnabled}
+            showClouds={showClouds}
+            showOrbits={showOrbits}
+            locations={locations}
+            alerts={alerts}
+            selectedLocationId={selectedLocation?.id ?? null}
+            cameraTarget={cameraTarget}
+            onSelectLocation={handleSelectLocation}
+          />
+        </EarthErrorBoundary>
       )}
 
       {/* Minimal Top Orbital Telemetry Bar */}
@@ -214,7 +234,10 @@ export function App() {
         nasaEonetLive={nasaEonetLive}
         use2DFallback={use2DFallback}
         onToggle2D={() => setUse2DFallback((v) => !v)}
-        onOpenAI={() => setAiDrawerOpen(true)}
+        onOpenAI={() => {
+          setAiInitialPrompt(null);
+          setAiDrawerOpen(true);
+        }}
         onGoHome={() => handleNavigate('home')}
       />
 
@@ -222,7 +245,12 @@ export function App() {
       <main className="relative z-10">
         <AnimatePresence mode="wait">
           {activeSection === 'home' && (
-            <HeroView key="home" stats={stats} onNavigate={handleNavigate} />
+            <HeroView
+              key="home"
+              stats={stats}
+              onNavigate={handleNavigate}
+              onViewMonitoringData={handleViewMonitoringData}
+            />
           )}
 
           {activeSection === 'monitoring' && (

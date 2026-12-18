@@ -5,8 +5,15 @@ historical time series, Before/After NASA GIBS comparison configs, and
 AI environmental intelligence endpoints.
 """
 
-from datetime import datetime
+from datetime import datetime, timezone
+from pathlib import Path
+import sys
 from typing import Any, Dict, List, Optional
+
+# Allow running uvicorn from either backend/ or repository root
+_BACKEND_DIR = str(Path(__file__).resolve().parent)
+if _BACKEND_DIR not in sys.path:
+    sys.path.insert(0, _BACKEND_DIR)
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
@@ -48,7 +55,7 @@ async def health_check() -> Dict[str, Any]:
     return {
         "status": "operational",
         "service": "terrawatch-api",
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "nasa_eonet_live": eonet["live_connected"],
         "monitored_locations": len(MONITORED_LOCATIONS),
     }
@@ -70,7 +77,7 @@ async def get_overview() -> Dict[str, Any]:
         "stats": stats,
         "nasa_eonet_live": eonet["live_connected"],
         "locations_count": len(MONITORED_LOCATIONS),
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
     }
 
 
